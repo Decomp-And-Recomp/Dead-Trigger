@@ -11,8 +11,7 @@ using UnityEngine;
 [RequireComponent(typeof(AgentHuman))]
 public class ComponentPlayer : MonoBehaviour
 {
-	// Disabled until controller/touch iron-sight assistance has an explicit user option.
-	private static readonly bool IronSightAimAssistEnabled = false;
+	public static bool IronSightFromMouseKeyboard;
 
 	private enum E_TouchCommandType
 	{
@@ -659,9 +658,9 @@ public class ComponentPlayer : MonoBehaviour
 			Owner.BlackBoard.Desires.WeaponIronSight = on;
 			if (on)
 			{
-				if (IronSightAimAssistEnabled)
+				if (GuiOptions.ironSightAimAssist && !IronSightFromMouseKeyboard)
 					AimToBestEnemy();
-				GameCamera.Instance.SetFov(Owner.WeaponComponent.GetCurrentWeapon().GetIronSightFov(), 150f, 0.02f);
+				GameCamera.Instance.SetFov(GameCamera.Instance.ScaleAuthoredFov(Owner.WeaponComponent.GetCurrentWeapon().GetIronSightFov()), 150f, 0.02f);
 			}
 			else
 			{

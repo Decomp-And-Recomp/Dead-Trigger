@@ -90,6 +90,7 @@ public static class DeviceInfo
 				break;
 			}
 		}
+		GuiOptions.ApplyVSync();
 	}
 
 	public static void UpdatePerformanceSettings()

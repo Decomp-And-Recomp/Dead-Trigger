@@ -113,7 +113,7 @@ public class GUIBase_Slider : GUIBase_Callback
 	{
 		m_Widget.ShowSprite(1, true);
 		m_CurrentValue = Mathf.Clamp(v, m_MinValue, m_MaxValue);
-		Vector3 position = base.gameObject.transform.position;
+		Vector3 position = m_Widget.GetOrigPos();
 		Vector3 lossyScale = base.gameObject.transform.lossyScale;
 		float num = (m_CurrentValue - m_MinValue) / (m_MaxValue - m_MinValue);
 		float x = position.x;

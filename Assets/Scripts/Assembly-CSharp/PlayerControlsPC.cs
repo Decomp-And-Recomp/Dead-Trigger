@@ -200,7 +200,9 @@ public class PlayerControlsPC
         }
         if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.RightAlt))
         {
+            ComponentPlayer.IronSightFromMouseKeyboard = true;
             States.IronSightDelegate();
+            ComponentPlayer.IronSightFromMouseKeyboard = false;
         }
         if (Input.GetKeyDown("r"))
         {

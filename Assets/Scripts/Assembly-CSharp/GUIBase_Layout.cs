@@ -191,6 +191,61 @@ public class GUIBase_Layout : MonoBehaviour
 		m_Initialized = true;
 	}
 
+	public bool IsInitialized
+	{
+		get
+		{
+			return m_Initialized;
+		}
+	}
+
+	public void RegisterRuntimeWidgets(GameObject root)
+	{
+		if (!m_Initialized)
+		{
+			return;
+		}
+		GUIBase_Widget[] added = root.GetComponentsInChildren<GUIBase_Widget>(true);
+		if (added.Length == 0)
+		{
+			return;
+		}
+		System.Collections.Generic.List<GUIBase_Widget> widgets = new System.Collections.Generic.List<GUIBase_Widget>();
+		if (m_Widgets != null)
+		{
+			widgets.AddRange(m_Widgets);
+		}
+		System.Collections.Generic.List<GUIBase_Widget> touch = new System.Collections.Generic.List<GUIBase_Widget>();
+		if (m_TouchSensitiveWidgets != null)
+		{
+			touch.AddRange(m_TouchSensitiveWidgets);
+		}
+		for (int i = 0; i < MAX_LAYERS; i++)
+		{
+			foreach (GUIBase_Widget w in added)
+			{
+				if ((bool)w && w.m_GuiWidgetLayer == i && !widgets.Contains(w))
+				{
+					w.Initialization(this, m_LayoutScale);
+					widgets.Add(w);
+					if (w.IsTouchSensitive())
+					{
+						touch.Add(w);
+					}
+				}
+			}
+		}
+		m_Widgets = widgets.ToArray();
+		m_TouchSensitiveWidgets = touch.ToArray();
+		foreach (GUIBase_Widget w in added)
+		{
+			if ((bool)w)
+			{
+				w.ShowImmediate(m_IsVisible && w.m_VisibleOnLayoutShow, false);
+			}
+		}
+	}
+
 	private void UpdateGUIInput()
 	{
 		if (m_TouchSensitiveWidgets == null || m_TouchSensitiveWidgets.Length == 0)

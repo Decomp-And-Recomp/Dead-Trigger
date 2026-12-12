@@ -61,6 +61,7 @@ public class MusicManager : MonoBehaviour
 	{
 		Instance = this;
 		Audio = base.GetComponent<AudioSource>();
+		Audio.ignoreListenerVolume = true;
 	}
 
 	private void Start()

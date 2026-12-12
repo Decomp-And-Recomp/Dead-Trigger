@@ -48,7 +48,7 @@ public class GameCamera : MonoBehaviour
         Instance = this;
         Animation = base.GetComponent<Animation>();
         Transform = base.transform;
-        DesiredFov = DefaultFOV = CameraWorld.fieldOfView = 55f;
+        DesiredFov = DefaultFOV = CameraWorld.fieldOfView = GuiOptions.WorldVerticalFov;
         DesiredNear = 0.1f;
         CameraWorld.nearClipPlane = 0.1f;
         CameraFPV.gameObject.SetActive(false);
@@ -121,6 +121,23 @@ public class GameCamera : MonoBehaviour
         DesiredFov = fov;
         DesiredNear = near;
         ChangeFOVSpeed = speed;
+    }
+
+    public void ApplyFovOption()
+    {
+        float previous = DefaultFOV;
+        DefaultFOV = GuiOptions.WorldVerticalFov;
+        if (Mathf.Approximately(DesiredFov, previous))
+        {
+            DesiredFov = DefaultFOV;
+            CameraWorld.fieldOfView = DefaultFOV;
+        }
+    }
+
+    public float ScaleAuthoredFov(float authoredFov)
+    {
+        float ratio = Mathf.Tan(DefaultFOV * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(GuiOptions.GameVerticalFov * 0.5f * Mathf.Deg2Rad);
+        return 2f * Mathf.Atan(Mathf.Tan(authoredFov * 0.5f * Mathf.Deg2Rad) * ratio) * Mathf.Rad2Deg;
     }
 
     public void SetDefaultFov(float speed)

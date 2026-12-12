@@ -42,7 +42,9 @@ public class GuiOptions
 
 	public static float musicVolume = 1f;
 
-	public static bool subtitles = true;
+    public static float sfxVolume = 1f;
+
+    public static bool subtitles = true;
 
 	public static bool invertYAxis = false;
 
@@ -58,17 +60,39 @@ public class GuiOptions
 
 	public static bool musicOn = true;
 
+	public static bool vSync = true;
+
+	public const float GameVerticalFov = 55f;
+
+	public const float FovReferenceAspect = 16f / 9f;
+
+	public const int MinFieldOfView = 60;
+
+	public const int MaxFieldOfView = 120;
+
+	public static readonly int DefaultFieldOfView = Mathf.RoundToInt(VerticalToHorizontalFov(GameVerticalFov));
+
+	public static int fieldOfView = DefaultFieldOfView;
+
+	public static bool ironSightAimAssist = true;
+
 	public static bool showMogaHelp = true;
 
 	private static float DefaultMusicVolume = 0.7f;
 
-	private static bool DefaultSubtitles = true;
+    private static float DefaultSfxVolume = 0.7f;
+
+    private static bool DefaultSubtitles = true;
 
 	private static bool DefaultInvertYAxis = false;
 
 	private static bool DefaultLeftHandAiming = false;
 
 	private static bool DefaultMusicOn = true;
+
+	private static bool DefaultVSync = true;
+
+	private static bool DefaultIronSightAimAssist = true;
 
 	public static bool leftHandControlsNeedUpdate = false;
 
@@ -121,6 +145,46 @@ public class GuiOptions
 		}
 	}
 
+	public static void ApplySfxVolume(bool force)
+	{
+		ListenerVolume = sfxVolume;
+		if (force || !AudioListener.pause)
+		{
+			AudioListener.volume = ListenerVolume;
+		}
+	}
+
+	public static float HorizontalToVerticalFov(float horizontal)
+	{
+		return 2f * Mathf.Atan(Mathf.Tan(horizontal * 0.5f * Mathf.Deg2Rad) / FovReferenceAspect) * Mathf.Rad2Deg;
+	}
+
+	public static float VerticalToHorizontalFov(float vertical)
+	{
+		return 2f * Mathf.Atan(Mathf.Tan(vertical * 0.5f * Mathf.Deg2Rad) * FovReferenceAspect) * Mathf.Rad2Deg;
+	}
+
+	public static float WorldVerticalFov
+	{
+		get
+		{
+			return (fieldOfView == DefaultFieldOfView) ? GameVerticalFov : HorizontalToVerticalFov(fieldOfView);
+		}
+	}
+
+	public static void ApplyFieldOfView()
+	{
+		if ((bool)GameCamera.Instance)
+		{
+			GameCamera.Instance.ApplyFovOption();
+		}
+	}
+
+	public static void ApplyVSync()
+	{
+		QualitySettings.vSyncCount = vSync ? 1 : 0;
+	}
+
 	public static int GetDefaultGraphics()
 	{
 		return (int)DeviceInfo.GetDetectedPerformanceLevel();
@@ -130,11 +194,15 @@ public class GuiOptions
 	{
 		sensitivity = DefaultSensitivity;
 		musicVolume = DefaultMusicVolume;
+		sfxVolume = DefaultSfxVolume;
 		subtitles = DefaultSubtitles;
 		invertYAxis = DefaultInvertYAxis;
 		m_ControlScheme = DefaultScheme;
 		SetNewLeftHandAiming(DefaultLeftHandAiming);
 		musicOn = DefaultMusicOn;
+		vSync = DefaultVSync;
+		fieldOfView = DefaultFieldOfView;
+		ironSightAimAssist = DefaultIronSightAimAssist;
 		graphicDetail = GetDefaultGraphics();
 		showMogaHelp = true;
 	}
@@ -185,7 +253,8 @@ public class GuiOptions
 	{
 		PlayerPrefs.SetFloat("OptionsSensitivity", sensitivity);
 		PlayerPrefs.SetFloat("OptionsMusicVolume", musicVolume);
-		PlayerPrefs.SetInt("OptionsSubtitles", subtitles ? 1 : 0);
+        PlayerPrefs.SetFloat("OptionsSfxVolume", sfxVolume);
+        PlayerPrefs.SetInt("OptionsSubtitles", subtitles ? 1 : 0);
 		PlayerPrefs.SetInt("OptionsInvertYAxis", invertYAxis ? 1 : 0);
 		PlayerPrefs.SetInt("OptionsLeftHandAiming", leftHandAiming ? 1 : 0);
 		PlayerPrefs.SetInt("OptionsControlScheme", (int)m_ControlScheme);
@@ -208,6 +277,9 @@ public class GuiOptions
 		PlayerPrefs.SetFloat("OptionsAimButtonY", AimButton.Offset.y);
 		PlayerPrefs.SetInt("OptionsGraphicDetail", graphicDetail);
 		PlayerPrefs.SetInt("OptionsMusicOn", musicOn ? 1 : 0);
+		PlayerPrefs.SetInt("OptionsVSync", vSync ? 1 : 0);
+		PlayerPrefs.SetInt("OptionsFieldOfView", fieldOfView);
+		PlayerPrefs.SetInt("OptionsIronSightAimAssist", ironSightAimAssist ? 1 : 0);
 		PlayerPrefs.SetInt("OptionsShowMogaHelp", showMogaHelp ? 1 : 0);
 		PlayerPrefs.SetInt("OptionsLeftHandControlsNeedUpdate", leftHandControlsNeedUpdate ? 1 : 0);
 	}
@@ -216,7 +288,9 @@ public class GuiOptions
 	{
 		sensitivity = PlayerPrefs.GetFloat("OptionsSensitivity", DefaultSensitivity);
 		musicVolume = PlayerPrefs.GetFloat("OptionsMusicVolume", DefaultMusicVolume);
-		subtitles = PlayerPrefs.GetInt("OptionsSubtitles", DefaultSubtitles ? 1 : 0) != 0;
+        sfxVolume = PlayerPrefs.GetFloat("OptionsSfxVolume", DefaultSfxVolume);
+        ApplySfxVolume(false);
+        subtitles = PlayerPrefs.GetInt("OptionsSubtitles", DefaultSubtitles ? 1 : 0) != 0;
 		invertYAxis = PlayerPrefs.GetInt("OptionsInvertYAxis", DefaultInvertYAxis ? 1 : 0) != 0;
 		leftHandAiming = PlayerPrefs.GetInt("OptionsLeftHandAiming", DefaultLeftHandAiming ? 1 : 0) != 0;
 		m_ControlScheme = (E_ControlScheme)PlayerPrefs.GetInt("OptionsControlScheme", (int)DefaultScheme);
@@ -239,6 +313,11 @@ public class GuiOptions
 		AimButton.Offset.y = PlayerPrefs.GetFloat("OptionsAimButtonY", 0f);
 		graphicDetail = PlayerPrefs.GetInt("OptionsGraphicDetail", GetDefaultGraphics());
 		musicOn = PlayerPrefs.GetInt("OptionsMusicOn", DefaultMusicOn ? 1 : 0) != 0;
+		vSync = PlayerPrefs.GetInt("OptionsVSync", DefaultVSync ? 1 : 0) != 0;
+		ironSightAimAssist = PlayerPrefs.GetInt("OptionsIronSightAimAssist", DefaultIronSightAimAssist ? 1 : 0) != 0;
+		ApplyVSync();
+		fieldOfView = Mathf.Clamp(PlayerPrefs.GetInt("OptionsFieldOfView", DefaultFieldOfView), MinFieldOfView, MaxFieldOfView);
+		ApplyFieldOfView();
 		if ((bool)MusicManager.Instance)
 		{
 			MusicManager.Instance.ApplyOptionsChange();
