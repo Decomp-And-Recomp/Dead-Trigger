@@ -638,8 +638,9 @@ public class GuiOptionsMenu : MonoBehaviour
 		{
 			AddRow(E_Category.Controls, m_LayoutOptControls, RowY(controlsRow), () => false, "Control_Label", s_ControlsSchemeName);
 		}
-		AddRowAt(E_Category.Controls, m_LayoutOptControls, 650f, RowY(controlsRow) + 10f, () => CustomiseEnabled, s_CustomiseButtonName);
-		AddRowAt(E_Category.Controls, m_LayoutOptControls, 1270f, RowY(controlsRow) + 10f, () => Game.IsGamepadConnected(), s_GamepadButtonName);
+		bool mobile = Application.isMobilePlatform;
+		AddRowAt(E_Category.Controls, m_LayoutOptControls, 650f, RowY(controlsRow) + 10f, () => mobile && CustomiseEnabled, s_CustomiseButtonName);
+		AddRowAt(E_Category.Controls, m_LayoutOptControls, mobile ? 1270f : 960f, RowY(controlsRow) + 10f, () => Game.IsGamepadConnected(), s_GamepadButtonName);
 		AddRowAt(E_Category.Controls, m_LayoutOptControls, 960f, RowY(controlsRow + 1) + 15f, outOfMission, "Help_Button");
 		// Gameplay
 		AddRow(E_Category.Gameplay, m_LayoutOptControls, RowY(0), null, "Fov_Label", s_FovEnumName);

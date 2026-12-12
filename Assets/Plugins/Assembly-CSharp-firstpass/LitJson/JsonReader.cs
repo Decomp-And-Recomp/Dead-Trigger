@@ -181,17 +181,17 @@ namespace LitJson
 			double result;
 			int result2;
 			long result3;
-			if ((number.IndexOf('.') != -1 || number.IndexOf('e') != -1 || number.IndexOf('E') != -1) && double.TryParse(number, out result))
+			if ((number.IndexOf('.') != -1 || number.IndexOf('e') != -1 || number.IndexOf('E') != -1) && double.TryParse(number, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out result))
 			{
 				token = JsonToken.Double;
 				token_value = result;
 			}
-			else if (int.TryParse(number, out result2))
+			else if (int.TryParse(number, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out result2))
 			{
 				token = JsonToken.Int;
 				token_value = result2;
 			}
-			else if (long.TryParse(number, out result3))
+			else if (long.TryParse(number, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out result3))
 			{
 				token = JsonToken.Long;
 				token_value = result3;

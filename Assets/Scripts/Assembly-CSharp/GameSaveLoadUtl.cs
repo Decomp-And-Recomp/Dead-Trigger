@@ -8,22 +8,36 @@ internal class GameSaveLoadUtl
 
 	public static IDataFile OpenReadPlayerData()
 	{
-		string @string = PlayerPrefs.GetString("DeadTriggerPlayerData", string.Empty);
-		if (@string.Length > 0)
-		{
-			return new DataFileJSON(SaveGameCryptUtl.Decrypt(@string));
-		}
-		return new DataFileJSON("{}");
+		return OpenRead("DeadTriggerPlayerData");
 	}
 
 	public static IDataFile OpenReadGameData()
 	{
-		string @string = PlayerPrefs.GetString("DeadTriggerGameData", string.Empty);
+		return OpenRead("DeadTriggerGameData");
+	}
+
+	private static IDataFile OpenRead(string key)
+	{
+		string @string = PlayerPrefs.GetString(key, string.Empty);
 		if (@string.Length > 0)
 		{
-			return new DataFileJSON(SaveGameCryptUtl.Decrypt(@string));
+			try
+			{
+				return new DataFileJSON(SaveGameCryptUtl.Decrypt(@string));
+			}
+			catch (System.Exception ex)
+			{
+				Debug.LogError("Save data '" + key + "' could not be read; kept as '" + key + ".corrupt'. " + ex.Message);
+				PreserveCorrupt(key, @string);
+			}
 		}
 		return new DataFileJSON("{}");
+	}
+
+	public static void PreserveCorrupt(string key, string rawValue)
+	{
+		PlayerPrefs.SetString(key + ".corrupt", rawValue);
+		PlayerPrefs.Save();
 	}
 
 	public static bool SavePlayerData(IDataFile dataFile)

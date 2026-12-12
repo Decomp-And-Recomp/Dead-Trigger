@@ -252,7 +252,7 @@ public class PlayerControlsPC
         {
             UseGadget(GuiHUD.Instance.ItemID(3));
         }
-        if (Input.GetKeyDown("f1") || Input.GetKeyDown("f2") || Input.GetKeyDown("f3") || Input.GetKeyDown("f4"))
+        if (Debug.isDebugBuild && (Input.GetKeyDown("f1") || Input.GetKeyDown("f2") || Input.GetKeyDown("f3") || Input.GetKeyDown("f4")))
         {
             E_WeaponID[] array = new E_WeaponID[4];
             if (Input.GetKeyDown("f1"))
@@ -290,16 +290,9 @@ public class PlayerControlsPC
             }
             ComponentWeaponsPlayer component = Player.Instance.GetComponent<ComponentWeaponsPlayer>();
             component.Weapons.Clear();
-            Game.Instance.PlayerPersistentInfo.InventoryList.Weapons.Clear();
-            Game.Instance.PlayerPersistentInfo.EquipList.Weapons.Clear();
             E_WeaponID[] array2 = array;
             foreach (E_WeaponID e_WeaponID in array2)
             {
-                PPIWeaponData item = default(PPIWeaponData);
-                item.ID = e_WeaponID;
-                item.UpgradeLevel = E_UpgradeLevel.Mk1;
-                Game.Instance.PlayerPersistentInfo.InventoryList.Weapons.Add(item);
-                Game.Instance.PlayerPersistentInfo.EquipList.Weapons.Add(item);
                 WeaponBase weapon = WeaponManager.Instance.GetWeapon(e_WeaponID, E_UpgradeLevel.Mk1, 1f);
                 component.Weapons.Add(e_WeaponID, weapon);
             }

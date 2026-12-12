@@ -407,9 +407,9 @@ public class PlayerPersistantInfo
 		{
 			playerData = JsonMapper.ToObject<PlayerPersistentInfoData>(jsonStr);
 		}
-		catch (JsonException ex)
+		catch (Exception ex)
 		{
-			Debug.LogError("JSON exception caught: " + ex.Message);
+			Debug.LogError("Player data could not be read: " + ex.Message);
 			return false;
 		}
 		PlayerData = playerData;
@@ -821,7 +821,10 @@ public class PlayerPersistantInfo
 			EditorDataOverride();
 			return;
 		}
-		InitPlayerDataFromStr(@string);
+		if (!InitPlayerDataFromStr(@string))
+		{
+			GameSaveLoadUtl.PreserveCorrupt("DeadTriggerPlayerData", PlayerPrefs.GetString("DeadTriggerPlayerData", string.Empty));
+		}
 		EditorDataOverride();
 		if (PlayerData.Params.GoldForGoldMission == 0)
 		{
